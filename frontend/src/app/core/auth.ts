@@ -3,6 +3,9 @@ import Keycloak from 'keycloak-js';
 
 const SECONDS_LEFT = 30;
 
+/** Keycloak only returns to this exact address, so it never depends on the page that is open. */
+const APP_URL = `${window.location.origin}/`;
+
 /** The login. The password and the PKCE steps stay between Keycloak and its adapter. */
 @Service()
 export class Auth {
@@ -19,6 +22,7 @@ export class Auth {
       flow: 'standard',
       pkceMethod: 'S256',
       checkLoginIframe: false,
+      redirectUri: APP_URL,
     });
   }
 
@@ -27,12 +31,12 @@ export class Auth {
     try {
       await this.keycloak.updateToken(SECONDS_LEFT);
     } catch {
-      await this.keycloak.login();
+      await this.keycloak.login({ redirectUri: APP_URL });
     }
     return this.keycloak.token ?? '';
   }
 
   signOut(): Promise<void> {
-    return this.keycloak.logout({ redirectUri: window.location.origin });
+    return this.keycloak.logout({ redirectUri: APP_URL });
   }
 }
