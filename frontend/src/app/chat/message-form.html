@@ -1,0 +1,9 @@
+<form [formRoot]="messageForm">
+  <input
+    [formField]="messageForm.message"
+    aria-label="Message"
+    placeholder="Ask about your account"
+    autocomplete="off"
+  />
+  <button type="submit" [disabled]="busy() || messageForm().invalid()">Send</button>
+</form>

@@ -9,30 +9,17 @@ import com.mentorly.bankagent.dto.ChatRequest;
 import com.mentorly.bankagent.dto.DecisionRequest;
 import com.mentorly.bankagent.service.AccountService;
 import com.mentorly.bankagent.support.IntegrationTest;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
-import org.springframework.test.web.servlet.client.RestTestClient;
 import org.springframework.test.web.servlet.client.RestTestClient.ResponseSpec;
 
 /** Real HTTP requests with real signed tokens, through the whole filter chain. */
 class SecurityTests extends IntegrationTest {
 
-    @LocalServerPort
-    private int port;
-
     @Autowired
     private AccountService accountService;
-
-    private RestTestClient client;
-
-    @BeforeEach
-    void createClient() {
-        client = RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
-    }
 
     @Test
     void withoutATokenNobodyGetsIn() {
@@ -51,11 +38,17 @@ class SecurityTests extends IntegrationTest {
     }
 
     @Test
+    void theAccountPageIsClosedToo() {
+        client.get().uri("/api/account").header("X-Customer", "luis").exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
     void aFakeHeaderCannotChangeTheCustomerInTheToken() {
         claude.calls("getBalance", "{}").says("You have $1250.00");
 
         client.post().uri("/api/chat").header("X-Customer", "luis")
-                .headers(headers -> headers.setBearerAuth(keycloak.token("ana", "customer")))
+                .headers(bearer(keycloak.token("ana", "customer")))
                 .body(new ChatRequest("What is my balance?")).exchange()
                 .expectStatus().isOk()
                 .expectBody().jsonPath("$.text").isEqualTo("You have $1250.00");
@@ -108,12 +101,12 @@ class SecurityTests extends IntegrationTest {
     }
 
     private ResponseSpec chat(String token) {
-        return client.post().uri("/api/chat").headers(headers -> headers.setBearerAuth(token))
+        return client.post().uri("/api/chat").headers(bearer(token))
                 .body(new ChatRequest("What is my balance?")).exchange();
     }
 
     private ResponseSpec approve(String token) {
-        return client.post().uri("/api/decision").headers(headers -> headers.setBearerAuth(token))
+        return client.post().uri("/api/decision").headers(bearer(token))
                 .body(new DecisionRequest(true)).exchange();
     }
 }

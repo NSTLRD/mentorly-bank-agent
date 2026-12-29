@@ -1,0 +1,40 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(300px, 380px) 1fr;
+  height: 100dvh;
+}
+
+aside,
+main {
+  min-height: 0;
+}
+
+aside {
+  position: relative;
+}
+
+.sign-out {
+  position: absolute;
+  top: 1.6rem;
+  right: calc(6px + 1.25rem);
+  padding: 0.25rem 0.9rem;
+  border-color: var(--brass);
+  background: transparent;
+  font-size: 1rem;
+}
+
+.sign-out:focus-visible {
+  outline-color: #8fe0bd;
+}
+
+@media (max-width: 760px) {
+  :host {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .sign-out {
+    top: 0.9rem;
+    right: 1.25rem;
+  }
+}

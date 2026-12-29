@@ -1,0 +1,59 @@
+@import '@fontsource-variable/outfit';
+
+:root {
+  --enamel: #17392d;
+  --enamel-light: #b9cfc4;
+  --brass: #b08a45;
+  --counter: #e4ebe5;
+  --paper: #ffffff;
+  --ink: #17241e;
+  --ink-soft: #4b5f55;
+  --action: #1f6f54;
+  --waiting: #fff3d1;
+  --waiting-line: #e0a800;
+  --danger: #a32b2b;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: var(--counter);
+  color: var(--ink);
+  font:
+    18px/1.45 'Outfit Variable',
+    system-ui,
+    sans-serif;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  padding: 0.6rem 1.4rem;
+  border: 2px solid var(--action);
+  border-radius: 10px;
+  background: var(--action);
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}

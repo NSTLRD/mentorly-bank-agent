@@ -3,11 +3,13 @@ package com.mentorly.bankagent.service;
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.mentorly.bankagent.dto.AccountResponse;
 import com.mentorly.bankagent.dto.MovementResponse;
 import com.mentorly.bankagent.entity.Account;
 import com.mentorly.bankagent.entity.Movement;
 import com.mentorly.bankagent.exception.AccountNotFoundException;
 import com.mentorly.bankagent.exception.InvalidTransferException;
+import com.mentorly.bankagent.mapper.AccountMapper;
 import com.mentorly.bankagent.mapper.MovementMapper;
 import com.mentorly.bankagent.repository.AccountRepository;
 import com.mentorly.bankagent.repository.MovementRepository;
@@ -22,12 +24,20 @@ public class AccountService {
 
     private final AccountRepository accounts;
     private final MovementRepository movements;
+    private final AccountMapper accountMapper;
     private final MovementMapper movementMapper;
 
-    public AccountService(AccountRepository accounts, MovementRepository movements, MovementMapper movementMapper) {
+    public AccountService(AccountRepository accounts, MovementRepository movements,
+            AccountMapper accountMapper, MovementMapper movementMapper) {
         this.accounts = accounts;
         this.movements = movements;
+        this.accountMapper = accountMapper;
         this.movementMapper = movementMapper;
+    }
+
+    @Transactional(readOnly = true)
+    public AccountResponse getAccount(String customerId) {
+        return accountMapper.toResponse(findAccount(customerId), latestMovements(customerId));
     }
 
     @Transactional(readOnly = true)
@@ -37,7 +47,7 @@ public class AccountService {
 
     @Transactional(readOnly = true)
     public List<MovementResponse> getMovements(String customerId) {
-        return movementMapper.toResponses(movements.findTop20ByCustomerIdOrderByIdDesc(customerId));
+        return movementMapper.toResponses(latestMovements(customerId));
     }
 
     // Another transfer changed the account first: roll back, and try again in a new transaction
@@ -67,6 +77,10 @@ public class AccountService {
     private Account findAccount(String customerId) {
         return accounts.findById(customerId)
                 .orElseThrow(() -> new AccountNotFoundException(customerId));
+    }
+
+    private List<Movement> latestMovements(String customerId) {
+        return movements.findTop20ByCustomerIdOrderByIdDesc(customerId);
     }
 
     private void recordTransfer(String from, String to, BigDecimal amount) {
