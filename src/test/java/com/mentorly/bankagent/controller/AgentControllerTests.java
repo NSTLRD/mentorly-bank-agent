@@ -6,21 +6,20 @@ import com.mentorly.bankagent.support.IntegrationTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.web.servlet.client.RestTestClient;
-import org.springframework.web.context.WebApplicationContext;
 
 class AgentControllerTests extends IntegrationTest {
 
-    @Autowired
-    private WebApplicationContext context;
+    @LocalServerPort
+    private int port;
 
     private RestTestClient client;
 
     @BeforeEach
     void createClient() {
-        client = RestTestClient.bindToApplicationContext(context)
-                .defaultHeader("X-Customer", "ana")
+        client = RestTestClient.bindToServer().baseUrl("http://localhost:" + port)
+                .defaultHeaders(headers -> headers.setBearerAuth(keycloak.token("ana", "customer", "transfer")))
                 .build();
     }
 

@@ -1,0 +1,12 @@
+# Keycloak for local development only: "start-dev" and these passwords are not for production.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev --import-realm
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - ./keycloak/mentorly-bank-realm.json:/opt/keycloak/data/import/mentorly-bank-realm.json:ro
