@@ -12,12 +12,9 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// DEMO ONLY: in a real app the customer id comes from Spring Security, never from a header.
 @RestController
 @RequestMapping("/api")
 public class AgentController {
-
-    private static final String CUSTOMER_HEADER = "X-Customer";
 
     private final AgentService agentService;
 
@@ -26,13 +23,13 @@ public class AgentController {
     }
 
     @PostMapping("/chat")
-    public AgentReply chat(@RequestHeader(CUSTOMER_HEADER) String customerId,
+    public AgentReply chat(@RequestHeader(ApiHeaders.CUSTOMER) String customerId,
             @Valid @RequestBody ChatRequest request) {
         return agentService.chat(customerId, request.message());
     }
 
     @PostMapping("/decision")
-    public AgentReply decide(@RequestHeader(CUSTOMER_HEADER) String customerId,
+    public AgentReply decide(@RequestHeader(ApiHeaders.CUSTOMER) String customerId,
             @Valid @RequestBody DecisionRequest request) {
         return agentService.decide(customerId, request.approved());
     }

@@ -1,0 +1,18 @@
+form {
+  display: flex;
+  gap: 0.75rem;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8rem 1rem;
+  border: 2px solid #7d9086;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+input::placeholder {
+  color: var(--ink-soft);
+}

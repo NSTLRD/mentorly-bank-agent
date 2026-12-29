@@ -1,0 +1,24 @@
+:host {
+  display: contents;
+}
+
+p {
+  max-width: 80%;
+  padding: 0.7rem 1.1rem;
+  border-radius: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.customer {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--action);
+  color: #fff;
+}
+
+.assistant {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: var(--paper);
+}

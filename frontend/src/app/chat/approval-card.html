@@ -1,0 +1,18 @@
+<section aria-labelledby="approval-title">
+  <h2 id="approval-title">The assistant needs your approval</h2>
+
+  @for (request of requests(); track $index) {
+    @if (request.transfer; as transfer) {
+      <p class="transfer">
+        Send <strong>{{ transfer.amount | currency }}</strong> to <strong>{{ transfer.to }}</strong>
+      </p>
+    } @else {
+      <code>{{ request.call.tool }} {{ request.call.arguments }}</code>
+    }
+  }
+
+  <div class="actions">
+    <button type="button" (click)="decided.emit(true)">Approve</button>
+    <button type="button" class="reject" (click)="decided.emit(false)">Reject</button>
+  </div>
+</section>

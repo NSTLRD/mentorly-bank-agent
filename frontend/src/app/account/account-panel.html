@@ -1,0 +1,32 @@
+<h1>Mentorly Bank</h1>
+
+@if (account.hasValue()) {
+  @let current = account.value();
+  <section aria-label="Balance">
+    <p class="label">{{ current.customerId }}, you have</p>
+    <p class="balance">{{ current.balance | currency }}</p>
+  </section>
+
+  <section class="movements" aria-labelledby="movements-title">
+    <h2 id="movements-title">Latest movements</h2>
+    <ul>
+      @for (movement of current.movements; track $index) {
+        <li>
+          <span>{{ movement.description }}</span>
+          <span class="amount" [class.income]="movement.amount > 0">
+            {{ movement.amount | currency }}
+          </span>
+        </li>
+      } @empty {
+        <li>No movements yet</li>
+      }
+    </ul>
+  </section>
+} @else if (account.error()) {
+  <div role="alert">
+    <p>We could not load your account.</p>
+    <button type="button" (click)="reload()">Try again</button>
+  </div>
+} @else {
+  <p role="status">Loading your account…</p>
+}
